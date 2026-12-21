@@ -1,4 +1,4 @@
-# Agent Signers
+# Agent Signers for Verifiable Attribution
 
 **Unsubmitted pre-draft, based on v0.4.1 with later changes.** No ERC number has been assigned, nothing has been filed, and the text may change.
 

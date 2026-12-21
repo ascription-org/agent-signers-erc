@@ -1,6 +1,6 @@
 ---
-title: Agent Signers
-description: A metadata key that associates an ERC-7913 signer with an ERC-8004 agent
+title: Agent Signers for Verifiable Attribution
+description: A metadata key that associates an ERC-7913 signer with an ERC-8004 agent, so that signatures can be verifiably attributed to the agent
 author: Wanseob Lim (@wanseob), Simon Seojoon Kim (@seojoonkim)
 status: Draft
 type: Standards Track
