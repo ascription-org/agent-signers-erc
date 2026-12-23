@@ -25,6 +25,6 @@ and follows later.
 
 - Version: pre-draft based on v0.4.1, with later changes; unsubmitted.
 - Authors: Wanseob Lim (@wanseob), Simon Seojoon Kim (@seojoonkim)
-- Licence: the text of the draft is waived under CC0 1.0 Universal; see [`LICENSE.md`](LICENSE.md). Companion specifications,
-  schemas, contexts, examples and test vectors will be under CC0 1.0 Universal, and code under the MIT License; none of
-  them is in this snapshot.
+- Licence: the text of the draft is waived under CC0 1.0 Universal; see [`LICENSE.md`](LICENSE.md). Companion
+  specifications, schemas, contexts, examples, test vectors and code are under the Apache License 2.0; none of them is
+  in this snapshot.

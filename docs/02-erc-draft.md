@@ -6,14 +6,14 @@ status: Draft
 type: Standards Track
 category: ERC
 created: 2026-12-07
-requires: 7913, 8004
+requires: 1271, 7913, 8004
 ---
 
 <!-- This is an unnumbered, unsubmitted pre-draft, and `status: Draft` above is the intended submission status only. -->
 
 ## Abstract
 
-This ERC defines a metadata key, `agentSigner`, that associates an ERC-7913 signer with an ERC-8004 agent. The value is the raw ERC-7913 signer. It is written with `setMetadata`, read with `getMetadata` and used with the ERC-7913 verification procedure. Authentication is thereby separate from ownership and from the agent's wallet: an agent can authenticate messages without a dedicated wallet or smart account, and its signature scheme can change without changing the agent identifier or the registry. The ERC is algorithm-neutral, defines no message format and asks for no change to an ERC-8004 registry.
+This ERC defines a metadata key, `agentSigner`, that associates an [ERC-7913](https://eips.ethereum.org/EIPS/eip-7913) signer with an [ERC-8004](https://eips.ethereum.org/EIPS/eip-8004) agent. The value is the raw ERC-7913 signer. It is written with `setMetadata`, read with `getMetadata` and used with the ERC-7913 verification procedure. Authentication is thereby separate from ownership and from the agent's wallet: an agent can authenticate messages without a dedicated wallet or smart account, and its signature scheme can change without changing the agent identifier or the registry. The ERC is algorithm-neutral, defines no message format and asks for no change to an ERC-8004 registry.
 
 ## Motivation
 
@@ -46,7 +46,7 @@ signer = verifier (20 bytes) || key (0 or more bytes)
 ```
 
 - **Zero length**: no signer, whether never set or revoked.
-- **20 bytes or more**: an ERC-7913 signer. A value longer than 20 bytes is the address of an ERC-7913 verifier contract followed by the key passed to it. ERC-7913, for backwards compatibility, treats a signer of exactly 20 bytes as the address of the identity itself (an externally owned account or a contract), checked with ERC-1271 if there is code at the address and with ecrecover otherwise. This ERC adds nothing to that case beyond the all-zero rule below.
+- **20 bytes or more**: an ERC-7913 signer. A value longer than 20 bytes is the address of an ERC-7913 verifier contract followed by the key passed to it. ERC-7913, for backwards compatibility, treats a signer of exactly 20 bytes as the address of the identity itself (an externally owned account or a contract), checked with [ERC-1271](https://eips.ethereum.org/EIPS/eip-1271) if there is code at the address and with ecrecover otherwise. This ERC adds nothing to that case beyond the all-zero rule below.
 
 A value of 1 to 19 bytes, or one whose first 20 bytes are all zero, is malformed. A writer MUST NOT store one, and a reader MUST treat one as no signer. When no signer is resolved, a relying party MUST NOT fall back to the owner, `agentWallet` or any other key. The value is not padded, ABI-wrapped, hashed or prefixed with an algorithm identifier.
 
@@ -113,7 +113,7 @@ An authentication protocol built on this ERC SHOULD make the signed data commit 
 
 This example is not part of the standard and uses no RFC 2119 keywords. An application using another format conforms equally.
 
-The digest is an EIP-712 typed-data hash, built with canonical ABI encoding:
+The digest is an [EIP-712](https://eips.ethereum.org/EIPS/eip-712) typed-data hash, built with canonical ABI encoding:
 
 ```text
 EIP712Domain(string name,string version,uint256 chainId,address verifyingContract)
@@ -171,7 +171,7 @@ unsetAgentSigner(uint256 agentId)
 
 ### Why there is no registration identifier or lifecycle
 
-A design was considered in which each registration received an identifier derived from the block hash and log index of its `MetadataSet` event, ended at every ERC-721 `Transfer`, and had to be carried in every message inside a fixed EIP-712 structure. It was rejected: resolution needed the token's complete event history or a trusted index, where one read now suffices; a contract cannot read logs; an identifier tied to a block hash changes in a reorganization; its ordering rules and three-valued result invited divergent implementations; and one message format was imposed on every application.
+A design was considered in which each registration received an identifier derived from the block hash and log index of its `MetadataSet` event, ended at every [ERC-721](https://eips.ethereum.org/EIPS/eip-721) `Transfer`, and had to be carried in every message inside a fixed EIP-712 structure. It was rejected: resolution needed the token's complete event history or a trusted index, where one read now suffices; a contract cannot read logs; an identifier tied to a block hash changes in a reorganization; its ordering rules and three-valued result invited divergent implementations; and one message format was imposed on every application.
 
 None of it answers which signer represents the agent. What the simpler design gives up is set out in Security Considerations.
 
@@ -250,11 +250,11 @@ ERC-8004 specifies no check on what a writer stores under the key. A registered 
 
 ### Verifier trust
 
-The success value comes from a contract named in the record, and the controller chooses that contract. A verifier that returns it for every input, can be upgraded, or depends on changeable state makes the value meaningless, and implementing the interface says nothing about a scheme's strength. ERC-7913 says verifiers SHOULD be stateless and, in its Security Considerations, that they should not be upgradeable, but it defines no way to decide which verifiers to accept. That decision is the acceptance policy section 4 requires. In practice it covers the address on the chain in question and the code deployed there: the same address on another chain is not evidence of the same code. A signer of exactly 20 bytes whose address has code is likewise a contract the controller chose, and the same caution applies to it. Having code is not evidence of a verifier either: where EIP-7702 is in force, an account's code can be a delegation that the holder of the account's key can point at other code, which is an upgrade in effect.
+The success value comes from a contract named in the record, and the controller chooses that contract. A verifier that returns it for every input, can be upgraded, or depends on changeable state makes the value meaningless, and implementing the interface says nothing about a scheme's strength. ERC-7913 says verifiers SHOULD be stateless and, in its Security Considerations, that they should not be upgradeable, but it defines no way to decide which verifiers to accept. That decision is the acceptance policy section 4 requires. In practice it covers the address on the chain in question and the code deployed there: the same address on another chain is not evidence of the same code. A signer of exactly 20 bytes whose address has code is likewise a contract the controller chose, and the same caution applies to it. Having code is not evidence of a verifier either: where [EIP-7702](https://eips.ethereum.org/EIPS/eip-7702) is in force, an account's code can be a delegation that the holder of the account's key can point at other code, which is an upgrade in effect. As a signer of exactly 20 bytes, such an account is checked on chain with ERC-1271, not ecrecover: EIP-7702 has `EXTCODESIZE` report the 23-byte delegation, and a call runs the delegate's code. A signature by the account's own key then verifies only if that code accepts it.
 
 ### Failing closed
 
-Verification does not succeed when no signer is registered, the value is malformed, the read fails or comes from a state the relying party does not trust, the verifier or scheme is outside the relying party's policy, or the check errors or returns anything but success. In none of these cases is another key or scheme chosen in its place.
+Verification does not succeed when no signer is registered, the value is malformed, the read fails or comes from a state the relying party does not trust, the verifier or scheme is outside the relying party's policy, or the check errors or returns anything but success. In none of these cases is another key or scheme chosen in its place. Readers can differ on return data that is not the canonical ABI encoding of `bytes`; a registry that returns the canonical encoding avoids the difference.
 
 ### Classical trust assumptions remain
 
